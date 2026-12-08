@@ -6,7 +6,7 @@ import {
 import { putSurvey, allSurveys, deleteSurvey } from "./db.js";
 import { parseCsv, toCsv } from "./csv.js";
 import {
-  buildRow, normalize, syncPending, fetchRemoteStatus, queueBug, sendPendingBugs, pendingBugCount, ALL_GROUPS,
+  buildRow, normalize, syncPending, fetchRemoteStatus, queueBug, sendPendingBugs, pendingBugCount, ALL_GROUPS, NO_GROUP,
 } from "./sync.js";
 
 const $view = document.getElementById("view");
@@ -106,8 +106,12 @@ async function loadProperties() {
 
 // The i-Team can split the property list into groups (CONFIG.GROUP_COLUMN).
 // Each volunteer picks their group once and sees only those properties.
-// A group set on the i-Team dashboard wins over the list's own column.
-const groupOf = (p) => (state.assignments[p.block_lot] || p[CONFIG.GROUP_COLUMN] || "").trim();
+// A group set on the i-Team dashboard wins over the list's own column, and a
+// group removed there leaves the property in no group.
+const groupOf = (p) => {
+  const a = state.assignments[p.block_lot];
+  return a === NO_GROUP ? "" : (a || p[CONFIG.GROUP_COLUMN] || "").trim();
+};
 const groupNames = () => [...new Set(state.properties.map(groupOf).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 const ITEAM_ROLE = "i-Team staff";
 
@@ -223,7 +227,7 @@ window.addEventListener("hashchange", (e) => {
 // ---------- observer ----------
 
 function renderObserver() {
-  const o = state.observer || { name: "", role: "", codeEnforcement: null, group: "" };
+  const o = state.observer || { name: "", role: "", group: "" };
   const role = o.role === "Other" ? o.roleOther : o.role;
   const groups = groupNames();
   const groupPicker = groups.length ? `
@@ -247,13 +251,6 @@ function renderObserver() {
           <input name="name" required autocomplete="name" value="${h(o.name)}">
         </label>
         ${choiceField("role", `Your role ${REQ}`, ROLES, role)}
-        <fieldset class="field">
-          <legend>Are you an official code enforcement officer? ${REQ}</legend>
-          <div class="seg">
-            <label><input type="radio" name="codeEnforcement" value="yes" ${o.codeEnforcement === true ? "checked" : ""}><span>Yes</span></label>
-            <label><input type="radio" name="codeEnforcement" value="no" ${o.codeEnforcement === false ? "checked" : ""}><span>No</span></label>
-          </div>
-        </fieldset>
         ${groupPicker}
         <p class="error" id="observer-error"></p>
         <button class="btn primary block" type="submit">Save and continue</button>
@@ -264,16 +261,13 @@ function renderObserver() {
   form.addEventListener("change", (e) => { if (e.target.dataset.choice) syncChoiceVisibility(form, e.target); });
   form.addEventListener("submit", (e) => {
     e.preventDefault();
-    const ce = form.codeEnforcement.value;
     const next = {
       name: form.name.value.trim(),
       role: readChoice(form, "role"),
-      codeEnforcement: ce === "yes" ? true : ce === "no" ? false : null,
       group: form.group?.value ?? "",
     };
     const err = !next.name ? "Enter your name."
       : !next.role ? "Choose or type your role."
-      : next.codeEnforcement === null ? "Answer the code enforcement question."
       : groups.length && !next.group ? "Choose your group."
       : next.group === ALL_GROUPS && next.role !== ITEAM_ROLE ? "Only i-Team staff can see all groups. Choose your group."
       : "";
@@ -711,7 +705,7 @@ function renderGps() {
     return;
   }
   el.innerHTML = `
-    ${g ? `<div class="gps-ok">📍 Location registered at ${fmtClock(g.at)} <span class="muted">(accurate to about ${Math.round(g.acc)} m)</span></div>
+    ${g ? `<div class="gps-ok">📍 Location registered at ${fmtClock(g.at)}</div>
       ${g.acc > LOW_ACCURACY_M ? `<p class="notice">That's not very precise. Step outside or wait a few seconds, then tap Update.</p>` : ""}` : ""}
     ${s.gpsError ? `<p class="error">${h(s.gpsError)}</p>` : ""}
     <button type="button" class="btn ${g ? "small" : "camera"}" id="gps-btn">${g ? "Update location" : "📍 Register location"}</button>`;

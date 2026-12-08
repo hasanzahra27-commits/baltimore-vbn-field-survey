@@ -4,12 +4,12 @@
 // data already collected.
 //
 // `prompt` is the example text in the details box that opens when an item is
-// ticked. `bxp` says which BXP group an indicator counts toward (a, b, c or d). Items
-// without it are recorded but don't affect the BXP result.
+// ticked. `bxp` notes which BXP checklist group an indicator comes from (a, b,
+// c or d), for reference only: the app no longer calculates the BXP result.
 
 export const INDICATORS = {
   // Distress
-  c2_multiple_boarded_openings: { bxp: "c", text: "More than one boarded window or door",
+  c2_multiple_boarded_openings: { bxp: "c", text: "One or more boarded windows or doors",
     prompt: "Which windows or doors, and how many?" },
   c3_broken_windows: { bxp: "c", text: "One or more broken windows or doors",
     prompt: "Which windows, and how many?" },
@@ -29,7 +29,7 @@ export const INDICATORS = {
     prompt: "Where, and how overgrown?" },
   d4_differs_from_neighbors: { bxp: "d", text: "Marked difference from neighboring properties",
     prompt: "How does it differ from the houses around it?" },
-  // Added after the 10/29 review. Not BXP items, so they don't change the BXP result.
+  // Added after the 10/29 review. Not BXP items.
   x_vandalism_graffiti: { text: "Vandalism or graffiti",
     prompt: "What, and where?" },
   x_alley_disrepair: { text: "Alley behind the property is in significant disrepair",
@@ -50,8 +50,7 @@ export const INDICATORS = {
     prompt: "Where is the mail, and about how much?" },
   d9_lockbox_on_door: { bxp: "d", text: "Lock box on the door (front or back)",
     prompt: "Which door is the lock box on?" },
-  // BXP item D5 split into three after field testing (10/28). Together they
-  // still count as one D sign; see D5_PARTS.
+  // BXP item D5 split into three after field testing (10/28); see D5_PARTS.
   d5a_windows_dirty_or_clouded: { bxp: "d", text: "Windows dirty or clouded",
     prompt: "Which windows?" },
   d5b_windows_inappropriate_coverings: { bxp: "d", text: "Windows covered from inside with things that aren't curtains or blinds (blankets, towels, sheets, cardboard)",
@@ -91,7 +90,7 @@ export const FACADE_DAMAGE = {
 };
 
 // The researcher's overall call, after the signs above. Required when the
-// property was observed. Not part of the BXP rule.
+// property was observed.
 export const OCCUPANCY_RATING = {
   col: "occupancy_rating",
   label: "Occupancy rating",
@@ -184,20 +183,3 @@ export const ALL_CHECK_COLS = Object.keys(INDICATORS);
 export const D5_COL = "d5_windows_dirty_or_coverings";
 export const D5_PARTS = ["d5a_windows_dirty_or_clouded", "d5b_windows_inappropriate_coverings", "d5c_windows_no_coverings"];
 export const d5Ticked = (checks) => D5_PARTS.some((col) => checks[col]);
-
-// Applies the BXP rule: vacant if A, or B, or ≥1 of C, or ≥5 of D.
-export function evaluate(checks) {
-  const count = (g) => ALL_CHECK_COLS.filter((col) => INDICATORS[col].bxp === g && checks[col]).length
-    // Any number of the D5 window items counts as one sign.
-    - (g === "d" ? Math.max(0, D5_PARTS.filter((col) => checks[col]).length - 1) : 0);
-  const a = count("a") > 0;
-  const b = count("b") > 0;
-  const cCount = count("c");
-  const dCount = count("d");
-  const via = [];
-  if (a) via.push("A");
-  if (b) via.push("B");
-  if (cCount >= 1) via.push("C");
-  if (dCount >= 5) via.push("D");
-  return { meets: via.length > 0, via, cCount, dCount };
-}

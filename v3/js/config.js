@@ -31,4 +31,4 @@ export const CONFIG = {
   PHOTO_QUALITY: 0.8,
 };
 
-export const APP_VERSION = "3.0.0";
+export const APP_VERSION = "3.0.1";

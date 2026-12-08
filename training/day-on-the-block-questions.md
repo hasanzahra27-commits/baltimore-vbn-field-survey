@@ -38,8 +38,8 @@ Each situation has **3 answer choices**. Mark the best one with **(BEST)**. Each
 
 - **A.** “City business, ma'am,” and keep working.
   - *Explanation:* Brushing people off is how rumors start. Neighbors have every right to ask.
-- **B. (BEST)** Stop. Say hi and your name, show your ID, and say you're volunteers with the City. Explain the project in detail if she asks, stressing that you are just engaged in data collection.
-  - *Explanation:* Be friendly and honest. Residents get scam calls from fake “City” people all the time, so showing your ID matters. Making clear you're only collecting data, not deciding anything about anyone's home, helps people feel at ease.
+- **B. (BEST)** Stop. Say hi, give your name and point to your ID. Say you're volunteers with the City, only collecting data on the outside of houses to help predict which ones may be vacant. Answer her questions if she has any.
+  - *Explanation:* Be friendly and honest. Some residents worry that anyone from “the City” could be working with immigration enforcement (ICE), and scammers pose as City staff. Showing your ID and saying clearly that you only record the building, and nothing about the people who live there, helps people feel at ease.
 - **C.** “We're checking which houses are vacant. This one's probably getting flagged.”
   - *Explanation:* Never say a house is “flagged,” “condemned” or “getting a VBN.” It isn't true, and it can scare people or help scammers.
 
@@ -60,6 +60,19 @@ Each situation has **3 answer choices**. Mark the best one with **(BEST)**. Each
 
 ## Situation 5
 
+**Situation:** Next house. A man steps out as you're taking the front photo. He's upset: “Who sent you? Get away from my house.”
+
+- **A.** Calmly explain that you're on the public sidewalk and allowed to be there, then finish your photos.
+  - *Explanation:* You may be allowed to stand there, but that isn't the point. Never keep surveying over a resident's objection. No photo is worth the risk to you, or to the trust the project depends on.
+- **B. (BEST)** Stay calm and tell him who you are and that you're only collecting data on the outside of houses, nothing about the people inside. If he's still upset, stop, leave and move on. Pick “Unsafe to approach,” say what happened in your comments, and tell your field lead.
+  - *Explanation:* Your safety always comes first. Explaining is fine; arguing isn't. Once a resident objects or seems agitated, the survey of that house is over. The i-Team decides later whether anyone goes back.
+- **C.** Ask for his name and whether he lives there, so you can note who objected.
+  - *Explanation:* Never ask residents for names or personal details. People may already be worried about who's collecting information on them, including ICE. Just leave.
+
+---
+
+## Situation 6
+
 **Situation:** You go around back. The alley has twelve backs that all look the same.
 
 - **A. (BEST)** Count houses from the corner, the same way you did out front, and check the color. Put both in the app next to your back photos.
@@ -71,7 +84,7 @@ Each situation has **3 answer choices**. Mark the best one with **(BEST)**. Each
 
 ---
 
-## Situation 6
+## Situation 7
 
 **Situation:** From the alley you see someone climb out of the basement window of your house.
 
@@ -84,7 +97,7 @@ Each situation has **3 answer choices**. Mark the best one with **(BEST)**. Each
 
 ---
 
-## Situation 7
+## Situation 8
 
 **Situation:** Scoring time. It's between Moderate and Severe. Your partner says, “Just put Severe so the City takes it seriously.”
 
@@ -97,7 +110,7 @@ Each situation has **3 answer choices**. Mark the best one with **(BEST)**. Each
 
 ---
 
-## Situation 8
+## Situation 9
 
 **Situation:** Lunch. Your group chat wants pics of “the creepiest house you saw today.”
 
@@ -116,7 +129,7 @@ People see this list after the last situation. Edit it to match your changes.
 
 - Record only what you saw. “Couldn't see it” is a real answer.
 - Register your location at the house, or fill in the address instead.
-- Be friendly and honest with residents. Show your ID, make clear you're only collecting data, and never predict what will happen to a house.
-- Safety first. Never approach anyone, and leave if it feels off.
+- Wear your ID the whole time. Be friendly and honest with residents: you're with the City, only collecting data on the outside of houses to help predict vacancy, and nothing about the people who live there. Never predict what will happen to a house.
+- Safety first. Never approach anyone. If a resident objects or seems upset, stop, leave and move on.
 - Your score is your own honest read.
 - Survey data stays in the app.

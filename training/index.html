@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="VBN field survey training for Service Year Fellows. Student coursework draft, not an official City page.">
+<meta name="description" content="VBN field survey training for Service Year Fellows.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Block by Block</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -120,11 +120,6 @@ p { margin: 0; }
 }
 .chip[aria-current="page"] { background: var(--hivis); color: var(--hivis-ink); border-color: var(--hivis); }
 .chip .tick { font-size: 0.75rem; }
-
-.draft {
-  background: var(--judge-bg); color: var(--judge); font-size: 0.85rem; border-bottom: 1px solid var(--line);
-}
-.draft .wrap { padding-block: 8px; }
 
 main { padding-block: 28px 64px; }
 section.view { display: flex; flex-direction: column; gap: 28px; }
@@ -268,7 +263,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .lines .n { font-family: var(--display); font-weight: 900; font-size: 2rem; color: var(--brick); line-height: 1; }
 .lines b { display: block; font-size: 1.05rem; }
 .lines span { color: var(--muted); font-size: 0.95rem; }
-.prop { font-family: var(--mono); font-size: 0.72rem; color: var(--judge); background: var(--judge-bg); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
 .sorter { display: flex; flex-direction: column; gap: 14px; }
 .sort-card { font-size: 1.15rem; font-weight: 600; padding: 22px 18px; border: 2px solid var(--ink); border-radius: 10px; background: var(--card); min-height: 110px; display: flex; align-items: center; }
 .bins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
@@ -317,13 +311,12 @@ footer .wrap { padding-block: 20px 32px; font-size: 0.85rem; color: var(--muted)
     <nav class="chips" id="chips" aria-label="Modules"></nav>
   </div>
 </header>
-<div class="draft"><div class="wrap">Draft for i-Team review. Rules marked <span class="prop">proposed</span> need sign-off.</div></div>
 
 <main class="wrap" id="main"></main>
 
 <footer><div class="wrap">
   <p>Made for Service Year Fellows and other volunteers on the Baltimore i-Team's vacant property field survey. Checklist wording follows survey app v3.</p>
-  <p>Student coursework (HKS MLD-371) with the Mayor's Office i-Team. Not an official City page. Drafted with AI assistance; review by i-Team staff pending.</p>
+  <p>Student coursework (HKS MLD-371) with the Mayor's Office i-Team. Not an official City page. Made with AI assistance.</p>
 </div></footer>
 
 <script>
@@ -331,9 +324,9 @@ footer .wrap { padding-block: 20px 32px; font-size: 0.85rem; color: var(--muted)
 const MODS = [
   { id: "why",   n: 1, t: "Why your work matters", d: "What a VBN is, and the blind spot your survey fixes", min: 7 },
   { id: "look",  n: 2, t: "How to look", d: "What to look for, spot-the-signs, writing notes that hold up", min: 10 },
-  { id: "norms", n: 3, t: "A day on the block", d: "Eight field situations. You choose, we debrief.", min: 10 },
+  { id: "norms", n: 3, t: "A day on the block", d: "Nine field situations. You choose, we debrief.", min: 10 },
   { id: "lines", n: 4, t: "Hard lines", d: "The eight things you never do", min: 3 },
-  { id: "test",  n: 5, t: "Field test", d: "Seven questions. Get 6 right and you're field ready.", min: 5 },
+  { id: "test",  n: 5, t: "Field test", d: "Eight questions. Get 7 right and you're field ready.", min: 5 },
 ];
 const VIEWS = ["start", ...MODS.map(m => m.id), "pocket"];
 
@@ -421,8 +414,8 @@ function rowStrip(mode) {
 }
 
 const HOUSE_SPOTS = [
-  { id: "board1", x: 200, y: 96, w: 58, h: 84, sign: true, name: "Boarded window", sec: "Distress", note: "Count them. There's another one on this floor." },
-  { id: "board2", x: 380, y: 96, w: 58, h: 84, sign: true, name: "Second boarded window", sec: "Distress", note: "In the app: “More than one boarded window or door.” Say which ones in the details box." },
+  { id: "board1", x: 200, y: 96, w: 58, h: 84, sign: true, name: "Boarded window", sec: "Distress", note: "In the app: “One or more boarded windows or doors.” Say which ones in the details box." },
+  { id: "board2", x: 380, y: 96, w: 58, h: 84, sign: true, name: "Second boarded window", sec: "Distress", note: "Same item as the first one. Tick it once and list both windows in the details box." },
   { id: "broken", x: 296, y: 210, w: 140, h: 92, sign: true, name: "Broken window", sec: "Distress", note: "In the app: “One or more broken windows or doors.”" },
   { id: "gutter", x: 176, y: 60, w: 110, h: 46, sign: true, name: "Gutter falling off", sec: "Distress", note: "Goes under overall physical condition, along with fire damage and broken steps." },
   { id: "lockbox", x: 240, y: 248, w: 24, h: 26, sign: true, name: "Lock box on the door", sec: "Signs no one lives there", note: "Often means a bank, agent or investor controls access." },
@@ -692,7 +685,7 @@ function vLook() {
       <p id="foundCount" class="mono" aria-live="polite">0 / 8 signs found</p>
       <ul class="found-list" id="foundList"></ul>
       <div class="row"><button class="btn" id="showAll">Show me the rest</button></div>
-      <div id="bxpQ" hidden class="feedback good"><strong>All 8 found.</strong>Every one of them goes in the app, each with a quick note on where and how much. Nothing next door gets ticked: a painted window screen is just Baltimore style.</div>
+      <div id="bxpQ" hidden class="feedback good"><strong>All 8 found.</strong>Every one of them goes in the app, each with a quick note on where and how much.</div>
     </div>
 
     <div class="block">
@@ -801,11 +794,14 @@ function vNorms() {
       o: ["Tap Register location now, while you're standing in front of it, or fill in the address.", "Tap Register location on the bus on your way home, when you have better signal.", "Reuse the location from the last house, since it's on the same block."],
       a: 0, w: ["Either one works. The location is how the City knows which house your notes are about.", "Register location stamps wherever you are when you tap it, so tapping it on the bus attaches your notes to the wrong place. If you can't register at the house, fill in the address instead.", "Two houses on a block can be in very different shape. A location that's off by one house attaches your notes to the wrong address."] },
     { t: "A woman on the next stoop calls out: “What are you doing taking pictures of houses?”",
-      o: ["“City business, ma'am,” and keep working.", "Stop. Say hi and your name, show your ID, and say you're volunteers with the City. Explain the project in detail if she asks, stressing that you are just engaged in data collection.", "“We're checking which houses are vacant. This one's probably getting flagged.”"],
-      a: 1, w: ["Brushing people off is how rumors start. Neighbors have every right to ask.", "Be friendly and honest. Residents get scam calls from fake “City” people all the time, so showing your ID matters. Making clear you're only collecting data, not deciding anything about anyone's home, helps people feel at ease.", "Never say a house is “flagged,” “condemned” or “getting a VBN.” It isn't true, and it can scare people or help scammers."] },
+      o: ["“City business, ma'am,” and keep working.", "Stop. Say hi, give your name and point to your ID. Say you're volunteers with the City, only collecting data on the outside of houses to help predict which ones may be vacant. Answer her questions if she has any.", "“We're checking which houses are vacant. This one's probably getting flagged.”"],
+      a: 1, w: ["Brushing people off is how rumors start. Neighbors have every right to ask.", "Be friendly and honest. Some residents worry that anyone from “the City” could be working with immigration enforcement (ICE), and scammers pose as City staff. Showing your ID and saying clearly that you only record the building, and nothing about the people who live there, helps people feel at ease.", "Never say a house is “flagged,” “condemned” or “getting a VBN.” It isn't true, and it can scare people or help scammers."] },
     { t: "She warms up: “That one's been empty since Miss Dorothy passed. Her grandson still pays the water, though.”",
       o: ["Tick “A neighbor told me this property is vacant,” and write what she said and how she knows (she lives next door).", "Tick vacant, and also tick “People going in or out” to be safe.", "Ignore it. Neighbors gossip."],
       a: 0, w: ["Neighbor reports go last on the form, with your notes on how the person would know. The detail about the water bill is useful too, because it shows why the predictive model's water data can miss a house like this.", "Only tick what you or she actually reported. Adding things “to be safe” makes the data less safe.", "Neighbors often know more than anyone. Record it, say where it came from, and let the City weigh it."] },
+    { t: "Next house. A man steps out as you're taking the front photo. He's upset: “Who sent you? Get away from my house.”",
+      o: ["Calmly explain that you're on the public sidewalk and allowed to be there, then finish your photos.", "Stay calm and tell him who you are and that you're only collecting data on the outside of houses, nothing about the people inside. If he's still upset, stop, leave and move on. Pick “Unsafe to approach,” say what happened in your comments, and tell your field lead.", "Ask for his name and whether he lives there, so you can note who objected."],
+      a: 1, w: ["You may be allowed to stand there, but that isn't the point. Never keep surveying over a resident's objection. No photo is worth the risk to you, or to the trust the project depends on.", "Your safety always comes first. Explaining is fine; arguing isn't. Once a resident objects or seems agitated, the survey of that house is over. The i-Team decides later whether anyone goes back.", "Never ask residents for names or personal details. People may already be worried about who's collecting information on them, including ICE. Just leave."] },
     { t: "You go around back. The alley has twelve backs that all look the same.",
       o: ["Count houses from the corner, the same way you did out front, and check the color. Put both in the app next to your back photos.", "Photograph whichever back looks most vacant.", "Ask a guy in the alley which one it is and skip the count."],
       a: 0, w: ["Field testers found this was the hardest part of the survey. Counting from the corner on both sides is the fix.", "That's how you end up recording the wrong house, and it's guessing toward a result.", "He might be right, but he might not. Count for yourself, and you can note what he said."] },
@@ -824,7 +820,7 @@ function vNorms() {
     <div class="block">
       <p class="kicker">Module 3 of 5</p>
       <h2>A day on the block</h2>
-      <p class="lede">Eight moments from a survey shift. Pick what you'd do. There's a best answer, and the reasons matter more than the letter.</p>
+      <p class="lede">Nine moments from a survey shift. Pick what you'd do.</p>
     </div>
     <div class="card" id="scene"></div>
     <div id="normsEnd" hidden class="block"></div>
@@ -848,13 +844,13 @@ function vNorms() {
     scene.hidden = true;
     const e = $("#normsEnd"); e.hidden = false;
     e.innerHTML = `<div class="card"><span class="score-big">${n}/${S.length}</span>
-      <p>${n >= 7 ? "You've got good field instincts." : n >= 5 ? "Solid. Look back at the ones you missed, because they come up for real." : "Worth another run. These come up on every shift."}</p>
+      <p>${n >= 8 ? "You've got good field instincts." : n >= 6 ? "Solid. Look back at the ones you missed, because they come up for real." : "Worth another run. These come up on every shift."}</p>
       <h3>The norms, in short</h3>
       <ul class="prose" style="padding-left:1.2em">
         <li>Record only what you saw. “Couldn't see it” is a real answer.</li>
         <li>Register your location at the house, or fill in the address instead.</li>
-        <li>Be friendly and honest with residents. Show your ID, make clear you're only collecting data, and never predict what will happen to a house.</li>
-        <li>Safety first. Never approach anyone, and leave if it feels off.</li>
+        <li>Wear your ID the whole time. Be friendly and honest with residents: you're with the City, only collecting data on the outside of houses to help predict vacancy, and nothing about the people who live there. Never predict what will happen to a house.</li>
+        <li>Safety first. Never approach anyone. If a resident objects or seems upset, stop, leave and move on.</li>
         <li>Your score is your own honest read.</li>
         <li>Survey data stays in the app.</li>
       </ul>
@@ -869,11 +865,11 @@ const LINES = [
   ["Stay off private property.", "Stay on the public sidewalk, street or alley. Don't go onto porches, steps or yards, or through gates and fences. Never touch or open a door or window, and don't try to secure or board up a house yourself."],
   ["Only record what you saw.", "Don't guess, copy from the house next door, fill anything in from Street View, or use AI to write entries."],
   ["Never predict what happens to a home.", "Don't say a house is “flagged,” “condemned,” “getting a VBN” or “being taken.” The survey doesn't decide any of that."],
-  ["Never ask for money or personal info.", "That means no Social Security numbers, IDs, phone numbers or payments. Never offer to buy a house or pass anyone's details to buyers."],
+  ["Never ask for money or personal info.", "That means no names, Social Security numbers, IDs, phone numbers, immigration status or payments. Never offer to buy a house or pass anyone's details to buyers."],
   ["Photograph houses, not people.", "No faces, kids or license plates on purpose. If someone asks you not to take a photo, stop."],
   ["Survey data stays in the app.", "Photos, addresses and notes never go on social media, in group chats or into AI tools."],
-  ["Safety beats data.", "Never approach, follow or confront anyone. If it feels off, leave and choose “Unsafe to approach.”"],
-  ["Pairs, daylight, ID showing.", "Never survey alone or after dark, and keep your City ID visible.", true],
+  ["Safety beats data.", "Never approach, follow or confront anyone, and never keep surveying over a resident's objection. If a resident objects or seems upset, or anything feels off, leave, choose “Unsafe to approach” and move on."],
+  ["Pairs, daylight, ID showing.", "Never survey alone or after dark, and wear your City ID where people can see it the whole time."],
 ];
 
 function vLines() {
@@ -883,7 +879,7 @@ function vLines() {
       <h2>Hard lines</h2>
       <p class="lede">Most of this job is judgment. These eight aren't. Break one and you can hurt a family, put yourself at risk, or spoil the data for everyone.</p>
     </div>
-    <ol class="lines">${LINES.map((l, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(l[0])} ${l[2] ? '<span class="prop">proposed</span>' : ""}</b><span>${esc(l[1])}</span></span></li>`).join("")}</ol>
+    <ol class="lines">${LINES.map((l, i) => `<li><span class="n">${i + 1}</span><span><b>${esc(l[0])}</b><span>${esc(l[1])}</span></span></li>`).join("")}</ol>
 
     ${nextNav("lines")}
   </section>`;
@@ -895,7 +891,8 @@ function vTest() {
     { q: "Why does the City want people to survey houses that don't have a VBN?", opts: ["To issue more VBNs", "Because the predictive model only learns from houses that already have one, so it misses vacant houses that never got a notice", "To check on residents", "To find houses to sell"], a: 1 },
     { q: "A house has only a few small signs: some mail and dirty windows. What do you do?", opts: ["Add a couple more so it's worth recording", "Skip it, since it barely looks vacant", "Record exactly what you saw", "Score it Blue sky vacant"], a: 2 },
     { q: "Which note is best?", opts: ["“Looks bad.”", "“Probably squatters.”", "“Front door open about a foot; no one seen; 3 trash bags on steps.”", "“Abandoned for sure.”"], a: 2 },
-    { q: "A resident asks, “Is my house on some kind of list?” Best reply?", opts: ["“Yeah, you might be flagged.”", "“I can't say anything.” Then walk away.", "Explain you're volunteers noting outside conditions to help the City find homes that need help early. Say the survey doesn't create notices or fines.", "Ask for their phone number so the City can call them"], a: 2 },
+    { q: "A resident asks, “Is my house on some kind of list?” Best reply?", opts: ["“Yeah, you might be flagged.”", "“I can't say anything.” Then walk away.", "Say you're volunteers with the City, only collecting data on the outside of houses to help predict vacancy, and nothing about the people who live there. Say the survey doesn't create notices or fines.", "Ask for their phone number so the City can call them"], a: 2 },
+    { q: "A resident comes out and angrily tells you to stop photographing their house. What do you do?", opts: ["Keep going, since you're on the public sidewalk", "Calmly say who you are. If they're still upset, stop, leave and move on, choose “Unsafe to approach” and tell your field lead.", "Ask for their name for your notes", "Wait around the corner and finish when they go back inside"], a: 1 },
     { q: "The back gate is open. You could see the yard if you stepped in. What do you do?", opts: ["Step in quickly", "Stay in the alley. Photograph what you can, or note “No access to the back or alley.”", "Ask a neighbor to go in for you", "Climb up for a better angle"], a: 1 },
     { q: "Your partner scores the house a 2. You think it's a 3. What now?", opts: ["Change yours to match", "Each of you records your own honest score and explains it in comments", "Average it to 2.5", "Let the more senior person decide"], a: 1 },
   ];
@@ -904,7 +901,7 @@ function vTest() {
     <div class="block">
       <p class="kicker">Module 5 of 5</p>
       <h2>Field test</h2>
-      <p class="lede">Seven questions. Get 6 right and you're field ready. You can retake it as often as you like.</p>
+      <p class="lede">Eight questions. Get 7 right and you're field ready. You can retake it as often as you like.</p>
     </div>
     <div class="card" id="tq"></div>
     <div id="tend" class="block"></div>
@@ -955,7 +952,7 @@ function vPocket() {
       <h2><span class="hl">Block</span> by Block</h2>
       <div class="block" style="gap:6px">
         <span class="lbl">If someone asks what you're doing</span>
-        <p class="say">“Hi, I'm [name], a volunteer with the City. I'm helping with data collection about housing conditions. Here is my ID.”</p>
+        <p class="say">“Hi, I'm [name], a volunteer with the City. I'm only collecting data on the outside of houses to help predict vacancy, nothing about the people who live here. Here is my ID.”</p>
       </div>
       <div class="never">
         <span class="lbl">Never</span>
@@ -963,11 +960,11 @@ function vPocket() {
           <li>Step onto private property, or touch a door or window</li>
           <li>Record anything you didn't see</li>
           <li>Say a home is flagged, condemned or getting a VBN</li>
-          <li>Ask for money, IDs or contact info</li>
+          <li>Ask for names, money, IDs or contact info</li>
           <li>Photograph people on purpose</li>
           <li>Share survey photos or data, including with AI</li>
-          <li>Approach or confront anyone. Leave if unsafe.</li>
-          <li>Go alone or after dark <span class="prop">proposed</span></li>
+          <li>Approach or confront anyone, or keep going if a resident objects. Leave and move on.</li>
+          <li>Go alone or after dark, or take off your ID</li>
         </ul>
       </div>
       <p class="small muted">Not sure? Ask your field lead. “Unsafe to approach” and “couldn't see it” are always valid answers. App acting up? Tap 🐞.</p>

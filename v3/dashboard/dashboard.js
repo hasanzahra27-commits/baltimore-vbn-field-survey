@@ -6,32 +6,23 @@
 // photos stay in the Sheet.
 
 import { CONFIG } from "../js/config.js";
-import { SECTIONS, DISTRESS_SCALE, DISTRESS_SCALE_VERSION, OCCUPANCY_RATING } from "../js/checklist.js";
+import { DISTRESS_SCALE, DISTRESS_SCALE_VERSION, OCCUPANCY_RATING, FACADE_DAMAGE } from "../js/checklist.js";
 import { parseCsv, toCsv } from "../js/csv.js";
+import { NO_GROUP } from "../js/sync.js";
 
 const REFRESH_MS = 60_000;
 const PW_KEY = "vbn3.dashboard";
 
-// Checklist columns, straight from the app's checklist so the two never drift.
-const section = (key) => SECTIONS.find((s) => s.key === key);
-const groupCols = (key, title) => section(key).groups.find((g) => g.title === title)?.cols ?? [];
-const DISTRESS_COLS = section("distress").groups.flatMap((g) => g.cols);
-// Occupancy is net: signs of vacancy count +1, signs of occupancy count −1
-// (reverse coded), so higher always means "more likely vacant".
-const VACANCY_SIGNS = [...groupCols("occupancy", "Signs no one lives there"), "a_neighbor_says_vacant"];
-const OCCUPIED_SIGNS = [...groupCols("occupancy", "Signs someone is there"), "a2_neighbor_says_occupied"];
-
+// photo_count is a number only: photo links never leave the Sheet.
 const COLUMNS = [
   "block_lot", "submitted_at", "observer_role", "observer_group", "observation_status",
-  "distress_scale", "distress_score", OCCUPANCY_RATING.col,
-  ...DISTRESS_COLS, ...VACANCY_SIGNS, ...OCCUPIED_SIGNS,
+  "distress_scale", "distress_score", OCCUPANCY_RATING.col, FACADE_DAMAGE.col, "photo_count",
 ];
 
 const $ = (id) => document.getElementById(id);
 const h = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const pct = (n, d) => (d ? `${Math.round((n / d) * 100)}%` : "–");
 const fmt = (n) => n.toLocaleString();
-const yes = (v) => v === "Yes";
 
 const state = {
   password: null,
@@ -39,7 +30,6 @@ const state = {
   groups: {}, // block_lot → group, from the dashboard
   properties: [],
   filter: { group: "", role: "" },
-  breakdown: "group",
   selected: new Set(),
   updatedAt: null,
   timer: null,
@@ -126,7 +116,12 @@ async function refresh(loud) {
 
 // ---------- filters ----------
 
-const groupOfProperty = (p) => (state.groups[p.block_lot] || p[CONFIG.GROUP_COLUMN] || "").trim();
+// A dashboard assignment wins over the property list's "group" column, and
+// NO_GROUP (from Remove group) leaves the property unassigned.
+const groupOfProperty = (p) => {
+  const a = state.groups[p.block_lot];
+  return a === NO_GROUP ? "" : (a || p[CONFIG.GROUP_COLUMN] || "").trim();
+};
 const groupLabel = (g) => g || "No group";
 
 function allGroups() {
@@ -143,10 +138,6 @@ function syncSelect(sel, options, allLabel) {
 
 $("f-group").addEventListener("change", (e) => { state.filter.group = e.target.value; renderStats(); });
 $("f-role").addEventListener("change", (e) => { state.filter.role = e.target.value; renderStats(); });
-document.querySelectorAll('input[name="breakdown"]').forEach((r) => r.addEventListener("change", (e) => {
-  state.breakdown = e.target.value;
-  renderStats();
-}));
 
 // ---------- stats ----------
 
@@ -195,23 +186,14 @@ function renderStats() {
     tile("Could be observed", pct(observed.length, rows.length), `${fmt(observed.length)} of ${fmt(rows.length)} properties surveyed`),
   ].join("");
 
-  // Properties surveyed, broken down by the surveyor's group or type.
-  const key = state.breakdown === "group" ? (r) => groupLabel(r.observer_group) : (r) => r.observer_role || "Not recorded";
-  const byCat = new Map();
-  for (const r of rows) byCat.set(key(r), (byCat.get(key(r)) || 0) + 1);
-  const cats = [...byCat].sort((a, b) => b[1] - a[1]);
-  barChart($("c-breakdown"), cats.map(([label, n]) => ({ label, value: n })),
-    { unit: "properties", total: rows.length, colLabel: state.breakdown === "group" ? "Group" : "Surveyor type" });
-
-  // Distress items ticked per observed survey.
-  const distress = observed.map((r) => DISTRESS_COLS.filter((c) => yes(r[c])).length);
-  barChart($("c-distress"), histogram(distress, 0).map(([v, n]) => ({ label: `${v} item${v === 1 ? "" : "s"}`, value: n })),
-    { unit: "properties", total: distress.length, colLabel: "Items checked" });
-
-  // Net occupancy signs.
-  const net = observed.map((r) => VACANCY_SIGNS.filter((c) => yes(r[c])).length - OCCUPIED_SIGNS.filter((c) => yes(r[c])).length);
-  barChart($("c-occupancy"), histogram(net, Math.min(0, ...net)).map(([v, n]) => ({ label: v > 0 ? `+${v}` : String(v), value: n })),
-    { unit: "properties", total: net.length, colLabel: "Net signs" });
+  // Properties surveyed, by the surveyor's group and by their type.
+  const countBy = (key) => {
+    const byCat = new Map();
+    for (const r of rows) byCat.set(key(r), (byCat.get(key(r)) || 0) + 1);
+    return [...byCat].sort((x, y) => y[1] - x[1]).map(([label, value]) => ({ label, value }));
+  };
+  barChart($("c-group"), countBy((r) => groupLabel(r.observer_group)), { unit: "properties", total: rows.length, colLabel: "Group" });
+  barChart($("c-role"), countBy((r) => r.observer_role || "Not recorded"), { unit: "properties", total: rows.length, colLabel: "Surveyor type" });
 
   // Distress score, current 0–4 scale only.
   const scored = observed.filter((r) => r.distress_scale === DISTRESS_SCALE_VERSION && r.distress_score !== "");
@@ -226,6 +208,20 @@ function renderStats() {
   const unrated = observed.filter((r) => !OCCUPANCY_RATING.options.includes(r[OCCUPANCY_RATING.col])).length;
   if (unrated) ratings.push({ label: "Not recorded", value: unrated, tip: `${fmt(unrated)} properties surveyed before the rating was added` });
   barChart($("c-rating"), ratings, { unit: "properties", total: observed.length, colLabel: "Rating" });
+
+  // State of facade damage.
+  const facade = FACADE_DAMAGE.options.map((o) => ({ label: o, value: observed.filter((r) => r[FACADE_DAMAGE.col] === o).length }));
+  const noFacade = observed.filter((r) => !FACADE_DAMAGE.options.includes(r[FACADE_DAMAGE.col])).length;
+  if (noFacade) facade.push({ label: "Not recorded", value: noFacade });
+  barChart($("c-facade"), facade, { unit: "properties", total: observed.length, colLabel: "Facade damage" });
+
+  // Photos per property, every survey (photos are optional when a property
+  // couldn't be observed). Surveys sent before photo_count existed have none.
+  const counted = rows.filter((r) => r.photo_count !== undefined && r.photo_count !== "");
+  const uncounted = rows.length - counted.length;
+  $("photo-note").textContent = `Front, back and concern photos together${uncounted ? ` · ${fmt(uncounted)} older ${uncounted === 1 ? "survey" : "surveys"} without a photo count left out` : ""}`;
+  barChart($("c-photos"), histogram(counted.map((r) => Number(r.photo_count)), 0).map(([v, n]) => ({ label: `${v} photo${v === 1 ? "" : "s"}`, value: n })),
+    { unit: "properties", total: counted.length, colLabel: "Photos" });
 }
 
 const tile = (label, value, sub) => `<div class="tile"><p class="label">${h(label)}</p><p class="value">${value}</p><p class="sub">${sub}</p></div>`;
@@ -343,7 +339,7 @@ async function assign(group) {
   const buttons = [$("g-assign"), $("g-clear")];
   buttons.forEach((b) => { b.disabled = true; });
   try {
-    const json = await post({ type: "assign", assignments: [...state.selected].map((block_lot) => ({ block_lot, group })) });
+    const json = await post({ type: "assign", assignments: [...state.selected].map((block_lot) => ({ block_lot, group: group || NO_GROUP })) });
     state.groups = json.groups || {};
     state.selected.clear();
     renderAll();
@@ -360,8 +356,7 @@ $("g-assign").addEventListener("click", () => {
   if (!name) { $("g-error").textContent = "Type a group name, or pick an existing one."; return; }
   assign(name);
 });
-// Removing the dashboard's assignment puts a property back on the group in the
-// property list file, if that file has one.
+// Leaves the property in no group, even if the property list file gives it one.
 $("g-clear").addEventListener("click", () => assign(""));
 
 // ---------- group file upload ----------
@@ -371,47 +366,70 @@ const normBL = (v) => String(v ?? "").trim().replace(/\s+/g, " ").toUpperCase();
 const pick = (row, names) => { for (const n of names) if (n in row) return row[n]; return undefined; };
 let pending = null; // parsed upload awaiting Apply
 
-$("g-file").addEventListener("change", async (e) => {
-  const file = e.target.files?.[0];
+async function onFiles(e) {
+  const files = [...(e.target.files || [])].filter((f) => /\.csv$/i.test(f.name) && !f.name.startsWith("."));
   e.target.value = "";
-  if (!file) return;
   $("g-error").textContent = "";
+  if (!files.length) { $("g-error").textContent = "No CSV files found there."; return; }
   try {
-    pending = parseGroupFile(await file.text(), file.name);
+    pending = parseGroupFiles(await Promise.all(files.map(async (f) => ({ name: f.name, text: await f.text() }))));
     renderPreview();
   } catch (err) {
     pending = null;
     $("g-preview").classList.add("hidden");
     $("g-error").textContent = err.message;
   }
-});
+}
+$("g-file").addEventListener("change", onFiles);
+$("g-folder").addEventListener("change", onFiles);
 
-function parseGroupFile(text, name) {
-  const rows = parseCsv(text);
-  if (!rows.length) throw new Error(`${name} has no rows.`);
+// "Group 3.csv", "group_3.csv" and "3.csv" all mean "Group 3"; any other
+// file name is used as the group name as it is.
+function groupFromFileName(name) {
+  const base = name.replace(/\.csv$/i, "").trim();
+  const m = base.match(/^(?:group)?[\s_-]*(\d+)$/i);
+  return m ? `Group ${Number(m[1])}` : base;
+}
+
+// Each file either has a "group" column, or is one group's list named after
+// the group. A later file or row wins if a block-lot appears twice.
+function parseGroupFiles(files) {
   const BL = ["block_lot", "blocklot", "block-lot", "block_lot_id"];
   const GROUP = ["group", "team", "group_name"];
-  if (pick(rows[0], BL) === undefined || pick(rows[0], GROUP) === undefined) {
-    throw new Error(`${name} needs a "block_lot" column and a "group" column. Its columns are: ${Object.keys(rows[0]).join(", ")}.`);
-  }
   const byNorm = new Map(state.properties.map((p) => [normBL(p.block_lot), p.block_lot]));
-  const assign = new Map(); // list block_lot → group (a later row wins)
+  const assign = new Map(); // list block_lot → group
+  const seenIn = new Map(); // list block_lot → file name
   const notFound = [];
+  const conflicts = [];
   let blank = 0;
-  for (const r of rows) {
-    const raw = pick(r, BL);
-    const group = String(pick(r, GROUP) ?? "").trim();
-    if (!String(raw ?? "").trim()) continue;
-    if (!group) { blank++; continue; }
-    const bl = byNorm.get(normBL(raw));
-    if (bl) assign.set(bl, group); else notFound.push(raw);
+  files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  for (const { name, text } of files) {
+    const rows = parseCsv(text);
+    if (!rows.length) throw new Error(`${name} has no rows.`);
+    if (pick(rows[0], BL) === undefined) {
+      throw new Error(`${name} needs a "block_lot" column. Its columns are: ${Object.keys(rows[0]).join(", ")}.`);
+    }
+    const hasGroupCol = pick(rows[0], GROUP) !== undefined;
+    const fileGroup = groupFromFileName(name);
+    for (const r of rows) {
+      const raw = pick(r, BL);
+      if (!String(raw ?? "").trim()) continue;
+      const group = hasGroupCol ? String(pick(r, GROUP) ?? "").trim() : fileGroup;
+      if (!group) { blank++; continue; }
+      const bl = byNorm.get(normBL(raw));
+      if (!bl) { notFound.push(raw); continue; }
+      if (assign.has(bl) && assign.get(bl) !== group) conflicts.push(`${bl} (${seenIn.get(bl)} and ${name})`);
+      assign.set(bl, group);
+      seenIn.set(bl, name);
+    }
   }
+  const name = files.length === 1 ? files[0].name : `${files.length} files`;
   if (!assign.size) throw new Error(`None of the block-lots in ${name} are on the property list${notFound.length ? ` (e.g. ${notFound.slice(0, 3).join(", ")})` : ""}.`);
-  return { name, assign, notFound, blank };
+  return { name, assign, notFound, blank, conflicts };
 }
 
 function renderPreview() {
-  const { name, assign, notFound, blank } = pending;
+  const { name, assign, notFound, blank, conflicts } = pending;
   const perGroup = new Map();
   let changes = 0;
   for (const [bl, g] of assign) {
@@ -428,9 +446,10 @@ function renderPreview() {
     </ul>
     <p class="small">${fmt(changes)} of these change group.${missing ? ` ${missing === 1 ? "1 property on the list isn't" : `${fmt(missing)} properties on the list aren't`} in the file; ${missing === 1 ? "it keeps its" : "they keep their"} current group.` : ""}</p>
     ${notFound.length ? `<p class="small warn-text">${notFound.length === 1 ? "1 block-lot in the file isn't" : `${fmt(notFound.length)} block-lots in the file aren't`} on the property list and will be skipped: ${h(notFound.slice(0, 5).join(", "))}${notFound.length > 5 ? "…" : ""}</p>` : ""}
+    ${conflicts.length ? `<p class="small warn-text">${conflicts.length === 1 ? "1 block-lot is" : `${fmt(conflicts.length)} block-lots are`} in more than one group's file; the file later in name order wins: ${h(conflicts.slice(0, 5).join(", "))}${conflicts.length > 5 ? "…" : ""}</p>` : ""}
     ${blank ? `<p class="small warn-text">${blank === 1 ? "1 row has" : `${fmt(blank)} rows have`} no group and will be skipped.</p>` : ""}
     <div class="actions-row">
-      ${missing ? `<label class="inline"><input type="checkbox" id="g-replace"> Also remove the group from the ${fmt(missing)} properties not in the file</label>` : ""}
+      ${missing ? `<label class="inline"><input type="checkbox" id="g-replace"> Also leave the ${fmt(missing)} ${missing === 1 ? "property" : "properties"} not in the files unassigned</label>` : ""}
     </div>
     <div class="actions-row">
       <button type="button" class="btn small primary" id="g-apply">Apply</button>
@@ -446,7 +465,7 @@ async function applyUpload() {
   btn.disabled = true;
   const assignments = [...pending.assign].map(([block_lot, group]) => ({ block_lot, group }));
   if ($("g-replace")?.checked) {
-    for (const p of state.properties) if (!pending.assign.has(p.block_lot)) assignments.push({ block_lot: p.block_lot, group: "" });
+    for (const p of state.properties) if (!pending.assign.has(p.block_lot)) assignments.push({ block_lot: p.block_lot, group: NO_GROUP });
   }
   try {
     const json = await post({ type: "assign", assignments });

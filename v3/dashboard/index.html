@@ -48,27 +48,18 @@
 
     <div class="charts">
       <section class="card chart-card span-2">
-        <div class="chart-head">
+        <h2>Properties surveyed</h2>
+        <p class="muted small">Split by the surveyor's group, and by the surveyor's type</p>
+        <div class="chart-pair">
           <div>
-            <h2>Properties surveyed</h2>
-            <p class="muted small">Split by the surveyor's group or type</p>
+            <h3>By group</h3>
+            <div id="c-group"></div>
           </div>
-          <div class="seg compact" role="radiogroup" aria-label="Break down by">
-            <label><input type="radio" name="breakdown" value="group" checked><span>Group</span></label>
-            <label><input type="radio" name="breakdown" value="role"><span>Surveyor type</span></label>
+          <div>
+            <h3>By surveyor type</h3>
+            <div id="c-role"></div>
           </div>
         </div>
-        <div id="c-breakdown"></div>
-      </section>
-      <section class="card chart-card">
-        <h2>Distress items checked</h2>
-        <p class="muted small">Number of Distress checklist items ticked, per property</p>
-        <div id="c-distress"></div>
-      </section>
-      <section class="card chart-card">
-        <h2>Occupancy signs (net)</h2>
-        <p class="muted small">Signs no one lives there minus signs someone does, per property. Higher = more signs of vacancy.</p>
-        <div id="c-occupancy"></div>
       </section>
       <section class="card chart-card">
         <h2>Overall distress score</h2>
@@ -79,6 +70,16 @@
         <h2>Occupancy rating</h2>
         <p class="muted small">The surveyor's overall call</p>
         <div id="c-rating"></div>
+      </section>
+      <section class="card chart-card">
+        <h2>State of facade damage</h2>
+        <p class="muted small">Peeling paint, missing siding, crumbling features</p>
+        <div id="c-facade"></div>
+      </section>
+      <section class="card chart-card">
+        <h2>Photos per property</h2>
+        <p class="muted small" id="photo-note">Front, back and concern photos together</p>
+        <div id="c-photos"></div>
       </section>
     </div>
 
@@ -97,11 +98,14 @@
         <button type="button" class="btn small" id="g-clear">Remove group</button>
       </div>
       <div class="assign-bar upload-bar">
-        <label class="btn small">Upload group file (CSV)
-          <input type="file" id="g-file" accept=".csv,text/csv" hidden>
+        <label class="btn small">Upload group files (CSV)
+          <input type="file" id="g-file" accept=".csv,text/csv" multiple hidden>
+        </label>
+        <label class="btn small">Upload a folder
+          <input type="file" id="g-folder" webkitdirectory hidden>
         </label>
         <button type="button" class="btn small ghost" id="g-download">Download groups</button>
-        <span class="muted small">Columns: <code>block_lot</code> and <code>group</code>. In Excel or Sheets, save or download as CSV.</span>
+        <span class="muted small">One file per group, named after it (<code>Group 1.csv</code>, or just <code>1.csv</code>), with a <code>block_lot</code> column. Or one file with <code>block_lot</code> and <code>group</code> columns. In Excel or Sheets, save or download as CSV.</span>
       </div>
       <div id="g-preview" class="upload-preview hidden"></div>
       <p class="error" id="g-error"></p>

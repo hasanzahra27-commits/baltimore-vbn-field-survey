@@ -2,7 +2,7 @@
 
 import { CONFIG, APP_VERSION } from "./config.js";
 import {
-  ALL_CHECK_COLS, FACADE_DAMAGE, OCCUPANCY_RATING, DISTRESS_SCALE, DISTRESS_SCALE_VERSION, D5_COL, D5_PARTS, d5Ticked, evaluate,
+  ALL_CHECK_COLS, FACADE_DAMAGE, OCCUPANCY_RATING, DISTRESS_SCALE, DISTRESS_SCALE_VERSION, D5_COL, D5_PARTS, d5Ticked,
 } from "./checklist.js";
 import { allSurveys, putSurvey } from "./db.js";
 
@@ -10,6 +10,11 @@ const yn = (v) => (v ? "Yes" : "No");
 
 // What an i-Team member picks as their group to see every property.
 export const ALL_GROUPS = "__all";
+
+// Stored on the Sheet's Groups tab when the i-Team removes a property's group
+// on the dashboard. It wins over the property list's own "group" column, so
+// the property ends up in no group at all.
+export const NO_GROUP = "(no group)";
 
 // Labels for surveys submitted with app v1, which used a 0–5 scale.
 const V1_SCALE_LABELS = ["Blue sky vacant", "Severe distress", "Serious distress", "Moderate distress", "Minor signs", "No signs of distress"];
@@ -43,7 +48,6 @@ export function buildRow(s) {
   normalize(s);
   const d = s.data;
   const observed = d.observation_status === "Observed";
-  const result = evaluate(d.checks);
   const loc = d.location;
   const gps = loc.atProperty ? loc.gps : null;
   const f = d.finding;
@@ -56,7 +60,6 @@ export function buildRow(s) {
     address: s.property.address,
     observer_name: s.observer.name,
     observer_role: s.observer.role === "Other" ? `Other: ${s.observer.roleOther}` : s.observer.role,
-    code_enforcement_officer: yn(s.observer.codeEnforcement),
     observer_group: s.observer.group === ALL_GROUPS ? "All groups" : s.observer.group ?? "",
     observation_status: d.observation_status,
     not_observed_reason: observed ? "" : d.not_observed_reason,
@@ -84,12 +87,6 @@ export function buildRow(s) {
   row[`${FACADE_DAMAGE.col}_details`] = observed && d.facade_damage && d.facade_damage !== "None" ? details[FACADE_DAMAGE.col] ?? "" : "";
   row[OCCUPANCY_RATING.col] = observed ? d.occupancy_rating ?? "" : "";
 
-  // Calculated here only; the researcher never sees the result.
-  row.bxp_c_count = observed ? result.cCount : "";
-  row.bxp_d_count = observed ? result.dCount : "";
-  row.bxp_meets_vacancy_criteria = observed ? yn(result.meets) : "";
-  row.bxp_criteria_met_via = observed ? result.via.join("+") : "";
-
   const scaleVersion = s.scaleVersion || "v1 (0-5)";
   const labels = scaleVersion === DISTRESS_SCALE_VERSION
     ? Object.fromEntries(DISTRESS_SCALE.map((x) => [x.value, x.label]))
@@ -110,6 +107,9 @@ export function buildRow(s) {
   row.no_back_photo_reason = observed && d.no_back_photo && !photo("back").length ? d.no_back_reason ?? "" : "";
   row.concern_photo_count = photo("concern").length;
   row.concern_photos = lines(photo("concern"));
+  // Every photo on the survey (front, back, concerns). The dashboard shows
+  // this count; it never sees the photos or their links.
+  row.photo_count = s.photos.length;
 
   for (const [k, v] of Object.entries(s.property)) {
     if (k !== "block_lot" && k !== "address") row[`property_${k}`] = v;
