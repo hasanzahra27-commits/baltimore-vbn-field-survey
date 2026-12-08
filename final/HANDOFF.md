@@ -8,13 +8,13 @@ There's nothing to install and no coding. It takes about an hour in total.
 
 | What | Where in the repo | Link today |
 |---|---|---|
-| **Survey app** for volunteers' phones (version 3.0.1) | `v3/` | `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/v3/` |
-| **i-Team dashboard**: live progress charts and group assignment, password protected | `v3/dashboard/` | `…/v3/dashboard/` |
-| **Volunteer training** (*Block by Block*): five short modules and a pocket card | `training/` | `…/training/` |
+| **Survey app** for volunteers' phones (version 3.0.1) | `final/app/` | `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/final/app/` |
+| **i-Team dashboard**: live progress charts and group assignment, password protected | `final/app/dashboard/` | `…/final/app/dashboard/` |
+| **Volunteer training** (*Block by Block*): five short modules and a pocket card | `final/training/` | `…/final/training/` |
 
-The repo also holds two older versions of the app (`v1` in the main folder, and `v2`). You can ignore them.
+Everything you need is in the repo's `final/` folder. The `old/` folder keeps the two earlier versions of the app (v1 and v2) for reference; you can ignore it.
 
-**No data comes with it.** Every survey, photo, group assignment and bug report sent so far was test data from the student team, and the property list in the repo (`v3/data/properties.csv`) is fake. The i-Team starts with a new, empty results Sheet. Nothing needs to be copied over.
+**No data comes with it.** Every survey, photo, group assignment and bug report sent so far was test data from the student team, and the property list in the repo (`final/app/data/properties.csv`) is fake. The i-Team starts with a new, empty results Sheet. Nothing needs to be copied over.
 
 ## Before you start
 
@@ -24,13 +24,13 @@ The repo also holds two older versions of the app (`v1` in the main folder, and 
 
 ## 1. Set up the results spreadsheet (i-Team, about 10 minutes)
 
-Follow sections 1 and 2 of [v3/backend/README.md](v3/backend/README.md), signed in to the i-Team Google account. You'll create a new Google Sheet, paste in the upload script from [`v3/backend/Code.gs`](v3/backend/Code.gs) (and [`v3/backend/appsscript.json`](v3/backend/appsscript.json)), and get a **web app address** ending in `/exec`. Keep that address for step 2. Skip that README's section 3 ("Connect the app"): you'll do it in step 2 below, once the repo is yours.
+Follow sections 1 and 2 of [final/app/backend/README.md](app/backend/README.md), signed in to the i-Team Google account. You'll create a new Google Sheet, paste in the upload script from [`final/app/backend/Code.gs`](app/backend/Code.gs) (and [`final/app/backend/appsscript.json`](app/backend/appsscript.json)), and get a **web app address** ending in `/exec`. Keep that address for step 2. Skip that README's section 3 ("Connect the app"): you'll do it in step 2 below, once the repo is yours.
 
 Before deploying, fill in these settings at the top of `Code.gs`, in the Apps Script editor only (never in the repo):
 
 - `DASHBOARD_PASSWORD`: the password for the i-Team dashboard. With no password, the dashboard is off.
 - `BUG_REPORT_EMAIL`: the i-Team contact who should get bug reports from the app's 🐞 button.
-- Leave `SHARED_KEY` empty, unless you also put the same word in `v3/js/config.js`. If the two don't match, every upload is rejected.
+- Leave `SHARED_KEY` empty, unless you also put the same word in `final/app/js/config.js`. If the two don't match, every upload is rejected.
 
 The `Surveys`, `Groups` and `Bug reports` tabs are created automatically the first time they're needed.
 
@@ -40,29 +40,29 @@ The `Surveys`, `Groups` and `Bug reports` tabs are created automatically the fir
 2. **Students:** on github.com, open that repo and go to **Settings**, then **General**. Scroll to the bottom, click **Transfer**, and enter the i-Team's GitHub username.
 3. **i-Team:** accept the transfer from the email GitHub sends.
 4. **i-Team:** in the repo, go to **Settings**, then **Pages**. Check it says **Deploy from a branch**, branch **main**, folder **/ (root)**.
-5. **i-Team:** connect the app to your new Sheet. Open `v3/js/config.js` and click the pencil ✏️ to edit it. Replace the address between the quotes after `SYNC_URL:` with your web app address from step 1. Click **Commit changes**.
+5. **i-Team:** connect the app to your new Sheet. Open `final/app/js/config.js` and click the pencil ✏️ to edit it. Replace the address between the quotes after `SYNC_URL:` with your web app address from step 1. Click **Commit changes**.
 
 Until step 5 is done, the app still sends surveys to the students' test Sheet, so don't start surveying before then.
 
 **All three links change** to start with `https://<i-Team GitHub username>.github.io/baltimore-vbn-field-survey/`, and the old links stop working:
 
-- App: `…/v3/`. Send researchers the new link and ask them to add it to their phone's Home Screen again. Anyone who tried the old link can delete it from their Home Screen.
-- Dashboard: `…/v3/dashboard/`
-- Training: `…/training/`
+- App: `…/final/app/`. Send researchers the new link and ask them to add it to their phone's Home Screen again. Anyone who tried the old link can delete it from their Home Screen.
+- Dashboard: `…/final/app/dashboard/`
+- Training: `…/final/training/`
 
 ## 3. Add the real property list (i-Team, about 10 minutes)
 
-1. Make a spreadsheet with columns `block_lot` and `address`, plus optional columns like `neighborhood`. Any extra column is shown to researchers on the survey screen and copied into each survey's row, except those listed in `HIDDEN_PROPERTY_FIELDS` in `v3/js/config.js` (by default `model_score` and `sample_group`).
+1. Make a spreadsheet with columns `block_lot` and `address`, plus optional columns like `neighborhood`. Any extra column is shown to researchers on the survey screen and copied into each survey's row, except those listed in `HIDDEN_PROPERTY_FIELDS` in `final/app/js/config.js` (by default `model_score` and `sample_group`).
 2. In Excel or Sheets, save or download it as a **CSV** file named `properties.csv`.
-3. In the repo, open `v3/data`, click **Add file**, then **Upload files**, upload it to replace the old one (which holds fake addresses), and click **Commit changes**. Phones pick up the new list the next time they open the app with signal.
+3. In the repo, open `final/app/data`, click **Add file**, then **Upload files**, upload it to replace the old one (which holds fake addresses), and click **Commit changes**. Phones pick up the new list the next time they open the app with signal.
 
 Every property you want surveyed must be on this list. The dashboard assigns groups but can't add properties.
 
 ## 4. Split the properties into volunteer groups (i-Team, about 10 minutes)
 
-Volunteers pick their group when they first open the app, then see only that group's properties. Staff whose role is *i-Team staff* can also pick **All groups**. Do this on the [dashboard](v3/README.md#i-team-dashboard):
+Volunteers pick their group when they first open the app, then see only that group's properties. Staff whose role is *i-Team staff* can also pick **All groups**. Do this on the [dashboard](app/README.md#i-team-dashboard):
 
-- **From files (easiest for a whole sample):** make one spreadsheet per group with a `block_lot` column (`BLOCKLOT` works too), save each as CSV named after its group (`Group 1.csv`, `Group 2.csv`, …; `1.csv` also means "Group 1"), and put them in one folder. On the dashboard, click **Upload a folder**, check the preview, and click **Apply**. The dashboard can't read Excel (`.xlsx`) files, so save them as CSV first. [`v3/data/sample-group-upload/`](v3/data/sample-group-upload/) has four fake files to practise with; they only match the fake property list, so practise before step 3 or not at all.
+- **From files (easiest for a whole sample):** make one spreadsheet per group with a `block_lot` column (`BLOCKLOT` works too), save each as CSV named after its group (`Group 1.csv`, `Group 2.csv`, …; `1.csv` also means "Group 1"), and put them in one folder. On the dashboard, click **Upload a folder**, check the preview, and click **Apply**. The dashboard can't read Excel (`.xlsx`) files, so save them as CSV first. [`final/app/data/sample-group-upload/`](app/data/sample-group-upload/) has four fake files to practise with; they only match the fake property list, so practise before step 3 or not at all.
 - **By hand:** tick properties in the dashboard's table, type or pick a group name, and click **Assign selected**.
 - **Any number of groups.** A group is just a name. To add one, assign properties to a new name. To get rid of one, move its properties to other groups or click **Remove group**, which leaves them unassigned. Unassigned properties are only visible to i-Team staff who pick **All groups**.
 
@@ -81,10 +81,10 @@ The students keep a separate **demo copy** for their course grading at `https://
 
 ## Privacy
 
-- **The published pages are public, even if the repo is private.** GitHub Pages publishes everything in the repo, including `v3/data/properties.csv`, so anyone with the link can download it. Making the repo private hides the code on github.com, but publishing Pages from a private repo needs a paid GitHub plan, and the site itself stays public on every plan except GitHub Enterprise Cloud, which can limit a Pages site to signed-in members of your organization. Before uploading the real list, check with the City whether its addresses can be public. Leave out model scores and anything else sensitive.
+- **The published pages are public, even if the repo is private.** GitHub Pages publishes everything in the repo, including `final/app/data/properties.csv`, so anyone with the link can download it. Making the repo private hides the code on github.com, but publishing Pages from a private repo needs a paid GitHub plan, and the site itself stays public on every plan except GitHub Enterprise Cloud, which can limit a Pages site to signed-in members of your organization. Before uploading the real list, check with the City whether its addresses can be public. Leave out model scores and anything else sensitive.
 - **Survey results never go in the repo.** Names, notes, locations and photos go only to the Google Sheet and Drive, and only people you share them with can see them. Keep that sharing to the people who need it.
 - **The dashboard password is checked by Google, not the page.** The dashboard only receives the columns it charts: no names, comments, locations or photos.
-- **Know what the upload address shows.** Anyone with the web app address (it's in `v3/js/config.js`, so it's public) can see which block-lots have been surveyed, when, and the name of the last person who surveyed each one. Volunteers' phones use this to mark properties as already surveyed. If volunteers' names shouldn't be visible this way, ask a developer to remove them from that response.
+- **Know what the upload address shows.** Anyone with the web app address (it's in `final/app/js/config.js`, so it's public) can see which block-lots have been surveyed, when, and the name of the last person who surveyed each one. Volunteers' phones use this to mark properties as already surveyed. If volunteers' names shouldn't be visible this way, ask a developer to remove them from that response.
 - **Photos.** Confirm that storing photos of private homes in Google Drive meets City data policy.
 
 ## For whoever analyzes the data
@@ -103,6 +103,6 @@ Keeping the app running takes one person:
 - **Read the results** in the Google Sheet. To export them, choose **File → Download → Comma-separated values (.csv)**.
 - **Respond to bug reports** that arrive by email.
 - **Change the upload script** only with **Deploy → Manage deployments → ✏️ → Version: New version**, which keeps the same address. A *New deployment* gets a new address, and the app stops uploading until `SYNC_URL` is updated.
-- **Edit the training.** Module 3's situations are also in [`training/day-on-the-block-questions.md`](training/day-on-the-block-questions.md) for easy editing; other text is in `training/index.html`.
+- **Edit the training.** Module 3's situations are also in [`final/training/day-on-the-block-questions.md`](training/day-on-the-block-questions.md) for easy editing; other text is in `final/training/index.html`.
 
 There are no servers to run and nothing to pay for.

@@ -2,7 +2,7 @@
 
 This is a mobile web app for field researchers to record whether sampled properties show signs of vacancy. The data is used to build a new training sample for the i-Team's Vacant Building Notice (VBN) prediction model.
 
-This is **v3** (currently version 3.0.1), published at `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/v3/`. Its password-protected [i-Team dashboard](#i-team-dashboard) is at `…/v3/dashboard/`.
+This is **v3** (currently version 3.0.1), published at `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/final/app/`. Its password-protected [i-Team dashboard](#i-team-dashboard) is at `…/final/app/dashboard/`. The handover guide is [../HANDOFF.md](../HANDOFF.md).
 
 Changes from v2:
 
@@ -53,7 +53,7 @@ The checklist follows the BXP Vacant Property Indicators Checklist, but the app 
 ## Publishing the app (GitHub Pages)
 
 1. On GitHub, go to **Settings → Pages**. Set *Source* to *Deploy from a branch*, *Branch* to `main`, and the folder to `/ (root)`.
-2. The app will be at `https://<owner>.github.io/baltimore-vbn-field-survey/v3/`.
+2. The app will be at `https://<owner>.github.io/baltimore-vbn-field-survey/final/app/`.
 3. On a phone, open that link and use **Add to Home Screen**, so it opens like an app and works offline.
 
 Pages publishes everything in the repo, so `data/properties.csv` is public, even if the repo is made private (except on GitHub Enterprise Cloud). The list here is **fake** sample data. Check with the City before replacing it with real addresses. Survey data never goes in the repo: it lives in the Google Sheet and Drive.
@@ -64,7 +64,7 @@ Replace `data/properties.csv` and push. The only required columns are `block_lot
 
 ## i-Team dashboard
 
-The dashboard is at `/v3/dashboard/` (e.g. `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/v3/dashboard/`). It's password protected and not linked from the volunteers' app. It shows, live (refreshing every minute):
+The dashboard is at `/final/app/dashboard/` (e.g. `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey/final/app/dashboard/`). It's password protected and not linked from the volunteers' app. It shows, live (refreshing every minute):
 
 - properties surveyed and still to survey, with two charts side by side: by the surveyor's group and by the surveyor's type. Every chart counts each property once: if it was surveyed more than once, the dashboard uses its latest survey where it could be observed (or else its latest survey)
 - the share of surveys where the property could be observed
@@ -95,6 +95,6 @@ Every chart can be filtered by group and surveyor type, and has a table view. Th
 python3 tools/dev_server.py
 ```
 
-Run it from the `v3` folder, then open http://localhost:8000 for the app or http://localhost:8000/dashboard/ for the dashboard.
+Run it from the `final/app` folder, then open http://localhost:8000 for the app or http://localhost:8000/dashboard/ for the dashboard.
 
 As it stands, the local app and dashboard still talk to the real Google Sheet: the dashboard asks for the real password and shows real data, and assigning groups changes the real Sheet. To test with nothing real involved, temporarily set `SYNC_URL` in `js/config.js` to `http://localhost:8000/api`, and set it back before committing. Then surveys land in `dev-data/surveys.csv`, group assignments in `dev-data/groups.json` (both ignored by git), and the dashboard password is `dev`.
