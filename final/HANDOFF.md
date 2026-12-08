@@ -62,7 +62,7 @@ Step 5 of "Create the Sheet and script" makes the script ask only for these perm
 
 If Google asks for access to **all** of your Drive or spreadsheets, the permissions step didn't save. Cancel and redo it.
 
-The `Surveys`, `Groups` and `Bug reports` tabs are created automatically the first time they're needed. Photos go in a Drive folder called *VBN Field Survey Photos*; don't delete it.
+The `Surveys`, `Groups` and `Bug reports` tabs are created automatically the first time they're needed. You don't need to create a photo folder. The script makes one called *VBN Field Survey Photos* in this Google account's My Drive the first time a survey with photos arrives, with a subfolder for each property. Don't make your own folder with that name, since the script won't use it. You can rename or move the script's folder later, but don't delete it, or photo uploads will fail.
 
 ## 2. Move the repo to the i-Team (Students and i-Team, about 15 minutes)
 
