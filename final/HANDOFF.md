@@ -80,13 +80,30 @@ Until step 5 is done, the app still sends surveys to the students' test Sheet, s
 - Dashboard: `…/final/app/dashboard/`
 - Training: `…/final/training/`
 
-## 3. Add the real property list (i-Team, about 10 minutes)
+## 3. Add the real property list to the app and dashboard (i-Team, about 10 minutes)
 
-1. Make a spreadsheet with columns `block_lot` and `address`, plus optional columns like `neighborhood`. Any extra column is shown to researchers on the survey screen and copied into each survey's row, except those listed in `HIDDEN_PROPERTY_FIELDS` in `final/app/js/config.js` (by default `model_score` and `sample_group`).
+The app and the dashboard share **one property list**: `final/app/data/properties.csv` in the repo. There's no separate upload on the dashboard. When you replace this file, both update:
+
+- **App:** volunteers see the properties in their group.
+- **Dashboard:** the **Still to survey** count, and the **Assign properties to groups** table you use in step 4.
+
+Until you replace it, both show the fake addresses that come with the repo.
+
+1. Make a spreadsheet with one row per property and these columns (the names must match exactly, in lower case):
+   - `block_lot` (required): the property's block-lot, e.g. `0123 045`. Each must be unique.
+   - `address` (required): the street address volunteers will see.
+   - `neighborhood` (optional): shown on the app and in the dashboard's table, and searchable there.
+   - `group` (optional): a starting group for each property, e.g. `Group 1`. You can leave it out and assign groups on the dashboard in step 4 instead. A group set on the dashboard always wins over this column.
+   - Any other column is shown to researchers on the survey screen and copied into each survey's row, except those listed in `HIDDEN_PROPERTY_FIELDS` in `final/app/js/config.js` (by default `model_score` and `sample_group`). Remember the file is public (see "Privacy"), so hiding a column from researchers doesn't keep it private.
+
+   Rows missing a `block_lot` or an `address` are skipped by both the app and the dashboard.
 2. In Excel or Sheets, save or download it as a **CSV** file named `properties.csv`.
-3. In the repo, open `final/app/data`, click **Add file**, then **Upload files**, upload it to replace the old one (which holds fake addresses), and click **Commit changes**. Phones pick up the new list the next time they open the app with signal.
+3. In the repo, open `final/app/data`, click **Add file**, then **Upload files**, upload it to replace the old one (which holds fake addresses), and click **Commit changes**.
+4. Wait a minute or two for GitHub Pages to publish it, then open the dashboard and reload the page. The table under **Assign properties to groups** should list your real properties, and **Still to survey** should match the number of rows in your file. If it still shows the fake addresses, wait a little longer and reload again.
 
-Every property you want surveyed must be on this list. The dashboard assigns groups but can't add properties.
+Phones pick up the new list the next time they open the app with signal.
+
+Every property you want surveyed must be on this list. The dashboard assigns groups but can't add properties, so to add or remove properties later, edit the spreadsheet and upload `properties.csv` again the same way. Group assignments made on the dashboard are kept for every block-lot still on the list.
 
 ## 4. Split the properties into volunteer groups (i-Team, about 10 minutes)
 
@@ -100,7 +117,7 @@ Changes reach volunteers' phones within about a minute, next time they have sign
 
 ## 5. Check everything works (i-Team, about 10 minutes)
 
-1. **Dashboard.** Open the dashboard link and log in with `DASHBOARD_PASSWORD`. It should load with no surveys yet.
+1. **Dashboard.** Open the dashboard link and log in with `DASHBOARD_PASSWORD`. It should load with no surveys yet, and its **Assign properties to groups** table should list your real properties from step 3, with the groups from step 4.
 2. **App.** On a phone, open the new app link, pick a group, and check you see that group's properties.
 3. **Test survey.** Submit one survey of a real property and check it appears on the `Surveys` tab and on the dashboard. Then delete that row and its photo folder in Drive.
 4. **Bug reports.** In the app, tap 🐞 and send a test report. It should appear on a **Bug reports** tab in your Sheet and arrive by email.
@@ -128,7 +145,7 @@ The students keep a separate **demo copy** for their course grading at `https://
 
 Keeping the app running takes one person:
 
-- **Update the property list** when the sample changes, as in step 3, and reassign groups as in step 4.
+- **Update the property list** when the sample changes, as in step 3 (this updates the app and the dashboard together), and reassign groups as in step 4.
 - **Watch progress** on the dashboard.
 - **Read the results** in the Google Sheet. To export them, choose **File → Download → Comma-separated values (.csv)**.
 - **Respond to bug reports** that arrive by email.
