@@ -24,15 +24,45 @@ Everything you need is in the repo's `final/` folder. The `old/` folder keeps th
 
 ## 1. Set up the results spreadsheet (i-Team, about 10 minutes)
 
-Follow sections 1 and 2 of [final/app/backend/README.md](app/backend/README.md), signed in to the i-Team Google account. You'll create a new Google Sheet, paste in the upload script from [`final/app/backend/Code.gs`](app/backend/Code.gs) (and [`final/app/backend/appsscript.json`](app/backend/appsscript.json)), and get a **web app address** ending in `/exec`. Keep that address for step 2. Skip that README's section 3 ("Connect the app"): you'll do it in step 2 below, once the repo is yours.
+Do this signed in to the i-Team's **Google account**: it will own the survey results and photos. At the end you'll have a **web app address** ending in `/exec`, which you need in step 2.
 
-Before deploying, fill in these settings at the top of `Code.gs`, in the Apps Script editor only (never in the repo):
+**Create the Sheet and script**
 
-- `DASHBOARD_PASSWORD`: the password for the i-Team dashboard. With no password, the dashboard is off.
-- `BUG_REPORT_EMAIL`: the i-Team contact who should get bug reports from the app's 🐞 button.
-- Leave `SHARED_KEY` empty, unless you also put the same word in `final/app/js/config.js`. If the two don't match, every upload is rejected.
+1. Create a new Google Sheet and name it something like *VBN Field Survey Data*.
+2. In the Sheet, open **Extensions → Apps Script**.
+3. In another tab, open [`final/app/backend/Code.gs`](app/backend/Code.gs) on GitHub and click the **Copy raw file** button (two overlapping squares, top right of the file). Back in Apps Script, delete the sample code and paste.
+4. At the top of the pasted script, type these settings between the quotes (`''`). Set them only here in Apps Script, never in the repo, which is public:
+   - `DASHBOARD_PASSWORD`: the password for the i-Team dashboard. With no password, the dashboard is off.
+   - `BUG_REPORT_EMAIL`: who should get bug reports from the app's 🐞 button. A shared inbox works best.
+   - Leave `SHARED_KEY` empty. If it doesn't match the same setting in `final/app/js/config.js`, every upload is rejected.
+5. Limit the script's permissions:
+   1. Click the ⚙️ **Project Settings** icon on the left.
+   2. Tick **Show "appsscript.json" manifest file in editor**.
+   3. Go back to the **Editor** (the `< >` icon) and open `appsscript.json`.
+   4. Replace its contents with [`final/app/backend/appsscript.json`](app/backend/appsscript.json), copied the same way as in step 3.
+6. Click **Save**.
 
-The `Surveys`, `Groups` and `Bug reports` tabs are created automatically the first time they're needed.
+**Deploy it as a web app**
+
+1. Click **Deploy → New deployment**.
+2. Click the gear icon and choose **Web app**.
+3. Set **Execute as** to *Me*.
+4. Set **Who has access** to *Anyone*. Volunteers' phones send data without signing in, so this setting is required.
+5. Click **Deploy**, then **Authorize access**. Google will warn *"Google hasn't verified this app"*, which is normal for your own script. Click **Advanced → Go to (project name) (unsafe)**, check the permissions match the table below, then click **Allow**.
+6. Copy the **Web app URL**. It ends in `/exec`. Keep it for step 2.
+
+Step 5 of "Create the Sheet and script" makes the script ask only for these permissions:
+
+| Google's wording | What it means |
+|---|---|
+| *See, edit, create and delete only the specific Google Drive files that you use with this app* | Only the photo folders it creates. It can't see anything else in your Drive. |
+| *See, edit, create and delete only the spreadsheets that this application has been installed in* | Only this one Sheet. |
+| *Connect to an external service* | Lets the script call Google's own Drive upload service. It's needed because of the narrow Drive permission. |
+| *Send email as you* | Emails bug reports to `BUG_REPORT_EMAIL`. It can't read your email. |
+
+If Google asks for access to **all** of your Drive or spreadsheets, the permissions step didn't save. Cancel and redo it.
+
+The `Surveys`, `Groups` and `Bug reports` tabs are created automatically the first time they're needed. Photos go in a Drive folder called *VBN Field Survey Photos*; don't delete it.
 
 ## 2. Move the repo to the i-Team (Students and i-Team, about 15 minutes)
 
