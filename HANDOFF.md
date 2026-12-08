@@ -75,9 +75,9 @@ Changes reach volunteers' phones within about a minute, next time they have sign
 3. **Test survey.** Submit one survey of a real property and check it appears on the `Surveys` tab and on the dashboard. Then delete that row and its photo folder in Drive.
 4. **Bug reports.** In the app, tap 🐞 and send a test report. It should appear on a **Bug reports** tab in your Sheet and arrive by email.
 
-## 6. Retire the student test setup (Students, about 5 minutes)
+## 6. The student demo copy (nothing for the i-Team to do)
 
-Once step 5 works, the students archive their own upload script (**Deploy → Manage deployments → Archive** in their Apps Script), so the old upload address stops accepting data. They can then delete their test Sheet and test photo folder.
+The students keep a separate **demo copy** for their course grading at `https://hasanzahra27-commits.github.io/baltimore-vbn-field-survey-demo/`. It runs the same code with fake addresses, and its surveys go to the students' own test Sheet, not yours. Don't send volunteers that link: they should only use the i-Team's link from step 2.
 
 ## Privacy
 
